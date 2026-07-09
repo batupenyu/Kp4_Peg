@@ -16,6 +16,7 @@ use Dompdf\Dompdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use App\Models\UnitKerja;
 
 
@@ -88,7 +89,9 @@ class UserController extends Controller
             ->toArray();
         
         $pegawai = User::where('status', '!=', 'P3K')->where('status', '!=', 'HONOR')->orderBy('name', 'ASC')->get();
-        
+        $p3k = User::where('status', 'P3K')->get();
+        $honor = User::where('status', 'HONOR')->get();
+
         return view('project.index', compact(
             'pegawai',
             'totalPNS',
@@ -103,7 +106,9 @@ class UserController extends Controller
             'pangkatCounts',
             'recentUsers',
             'birthdaysThisMonth',
-            'educationCounts'
+            'educationCounts',
+            'p3k',
+            'honor'
         ));
     }
 
@@ -111,6 +116,133 @@ class UserController extends Controller
     {
         $pegawai = User::where('status', '!=', 'P3K')->where('status', '!=', 'HONOR')->orderBy('name', 'ASC')->get();
         return view('project.show_ak', compact('pegawai'));
+    }
+
+    private $pegawaiColumns = [
+        'name', 'nip', 'nik', 'nuptk', 'jk', 'tempat_lahir', 'tgl_lahir',
+        'agama', 'alamat', 'email', 'pendidikan', 'jurusan', 'status', 'jenis',
+        'jabatan', 'pangkat_gol', 'tmt_pangkat', 'tmt_jabatan', 'no_karpeg',
+        'unit_kerja', 'tgl_pegawai', 'tgl_kp4', 'sumber_gaji', 'sertifikasi',
+        'kabupaten', 'kecamatan', 'desa_kelurahan', 'job_lain', 'net_lain',
+        'ak_integrasi', 'penilai_id', 'atasan_id', 'pasangan_id'
+    ];
+
+    public function export()
+    {
+        $columns = $this->pegawaiColumns;
+        $pegawai = User::select($columns)->orderBy('name', 'ASC')->get();
+
+        $filename = 'data_pegawai_' . date('Ymd_His') . '.csv';
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control'       => 'no-store, no-cache',
+            'Pragma'             => 'no-cache',
+        ];
+
+        $callback = function () use ($pegawai, $columns) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($handle, $columns);
+
+            foreach ($pegawai as $row) {
+                $line = [];
+                foreach ($columns as $col) {
+                    $value = $row->$col;
+                    $line[] = is_array($value) ? implode(', ', $value) : $value;
+                }
+                fputcsv($handle, $line);
+            }
+
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function template()
+    {
+        $columns = $this->pegawaiColumns;
+        $filename = 'template_pegawai.csv';
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control'       => 'no-store, no-cache',
+            'Pragma'             => 'no-cache',
+        ];
+
+        $callback = function () use ($columns) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($handle, $columns);
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $columns = $this->pegawaiColumns;
+        $file = $request->file('file');
+        $handle = fopen($file->getRealPath(), 'r');
+
+        $bom = fgets($handle, 4);
+        if (substr($bom, 0, 3) !== chr(0xEF) . chr(0xBB) . chr(0xBF)) {
+            rewind($handle);
+        }
+
+        $header = fgetcsv($handle);
+        if (!$header) {
+            fclose($handle);
+            return redirect()->back()->with('error', 'File CSV kosong atau tidak valid.');
+        }
+        $header = array_map('trim', $header);
+
+        $inserted = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        while (($row = fgetcsv($handle)) !== false) {
+            if (empty(array_filter($row, fn($v) => trim((string) $v) !== ''))) {
+                continue;
+            }
+
+            $data = [];
+            foreach ($header as $i => $h) {
+                if (in_array($h, $columns, true) && isset($row[$i])) {
+                    $data[$h] = trim($row[$i]) === '' ? null : $row[$i];
+                }
+            }
+
+            if (empty($data['name'])) {
+                $skipped++;
+                continue;
+            }
+
+            $nip = $data['nip'] ?? null;
+            $user = $nip ? User::where('nip', $nip)->first() : null;
+
+            if ($user) {
+                $user->update($data);
+                $updated++;
+            } else {
+                if (empty($data['password'])) {
+                    $data['password'] = Hash::make('password');
+                }
+                User::create($data);
+                $inserted++;
+            }
+        }
+
+        fclose($handle);
+
+        return redirect()->back()
+            ->with('status', "Import selesai. $inserted data baru, $updated data diperbarui, $skipped baris dilewati.");
     }
 
     public function pns(Request $request)
@@ -191,12 +323,7 @@ class UserController extends Controller
         $pasangan = Pasangan::orderBy('name', 'ASC')->get();
         $user = User::all();
         $mapel = Mapel::orderBy('name', 'ASC')->get() ?? [];
-        $unitKerjaOptions = [
-            "KEJAKSAAN TINGGI KEP. BANGKA BELITUNG",
-            "Dinas Pendidikan Prov. Kep. Bangka Belitung",
-            "Cabang Dinas Wilayah I",
-            "Other"
-        ];
+        $unitKerjaOptions = UnitKerja::orderBy('name', 'ASC')->pluck('name')->toArray();
         return view('pegawai.add', compact('user', 'pasangan', 'penilai', 'atasan', 'mapel', 'unitKerjaOptions'));
     }
 
@@ -312,12 +439,7 @@ class UserController extends Controller
             "Brown Bear",
             "Giant Panda"
         ];
-        $unitKerjaOptions = [
-            "KEJAKSAAN TINGGI KEP. BANGKA BELITUNG",
-            "Dinas Pendidikan Prov. Kep. Bangka Belitung",
-            "Cabang Dinas Wilayah I",
-            "Other"
-        ];
+        $unitKerjaOptions = UnitKerja::orderBy('name', 'ASC')->pluck('name')->toArray();
         return view('project.edit_user', compact('user', 'pasangan', 'penilai', 'atasan', 'recommended_foods', 'mapel', 'unitKerjaOptions'));
     }
 

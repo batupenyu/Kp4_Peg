@@ -15,7 +15,7 @@
                 <td style="width: 30px">1.</td>
                 <td style="width: 200px">Nama Lengkap</td>
                 <td style="width: 20px">:</td>
-                <td style="width: 260px">{{ $data->name }}</td> 
+                <td style="width: 260px">{{ $data->name }}</td> <!-- DEBUG_MARKER_KP4NEWPDF -->
             </tr>
             <tr>
                 <td>2.</td>
@@ -27,7 +27,7 @@
                 <td>3.</td>
                 <td>Tempat / Tanggal Lahir</td>
                 <td>:</td>
-                <td>{{ $data->tempat_lahir }}</td>
+                <td>{{ $data->tempat_lahir }}/{{ Carbon\Carbon::parse($data->tgl_lahir)->translatedFormat('d  F  Y ') }}</td>
             </tr>
             <tr>
                 <td>4.</td>
@@ -45,7 +45,7 @@
                 <td>6.</td>
                 <td>Status Kepegawaian</td>
                 <td>:</td>
-                <td>PNS Daerah</td>
+                <td>ASN (PPPK)</td>
             </tr>
             <tr>
                 <td>7.</td>
@@ -75,7 +75,7 @@
                 <td>11.</td>
                 <td>Digaji menurut</td>
                 <td>:</td>
-                <td style="text-align: justify">PP Nomor 05 Tahun 2024 (CPNS dan PNS), Perpres Nomor 98 Tahun 2020 (PPPK)</td>
+                <td style="text-align: justify">PP Nomor 05 Tahun 2024 (CPNS dan PNS), Perpres Nomor 11 Tahun 2024 (PPPK)</td>
             </tr>
             <tr>
                 <td>12.</td>
@@ -161,7 +161,7 @@
                     @if ($item->kat ==1)
                     <span style="font-family:zapfdingbats;">4</span>
                     @else
-                        -- 
+                        --
                     @endif
                 </td>
             </tr>
@@ -169,34 +169,40 @@
         @endif
         </table>
         <p style="text-align: justify">Keterangan ini saya buat dengan sesungguhnya dan apabila keterangan ini ternyata tidak benar (palsu), saya bersedia dituntut dimuka Pengadilan berdasarkan undang-undang yang berlaku, dan bersedia mengembalikan semua uang tunjangan anak yang telah saya terima yang seharusnya bukan menjadi hak saya.</p>
-        
+
         <table border="0" cellpadding="2" cellspasing="1" >
             <tr style="text-align: center">
                 <td>
-                    @if ($data->penilai->jabatan == 'Kepala Dinas')
-                        <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a> 
+                    @if ($penilai && $penilai->jabatan == 'Kepala Dinas')
+                        <a href="/penilai.edit_penilai/{{ $penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a>
                         Mengetahui,<br>
-                            {{ $data->penilai->jabatan }} <br><br>
+                            {{ $penilai->jabatan }} <br><br>
                             Dinas Pendidikan <br>
                             Provinsi Kepulauan Bangka Belitung <br><br><br><br>
-                            {{ $data->penilai->nama }} <br>
-                            NIP. {{ $data->penilai->nip }} 
-                                
-                            Simpang Rimba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }} 
+                            {{ $penilai->nama }} <br>
+                            NIP. {{ $penilai->nip }}
+
+                            Koba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
                             <br>
                             <br>
                             Yang menerangkan,<br><br><br><br>
                             {{ $data->name }} <br>
                             NIP.
                             {{ $data->nip }}
-                    @else
-                        <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a> 
+                    @elseif ($penilai)
+                        <a href="/penilai.edit_penilai/{{ $penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a>
                         Mengetahui,<br>
-                        {{ Str::title($data->penilai->jabatan) }}
+                        {{ Str::title($penilai->jabatan) }}
                             <br><br><br><br>
-                            {{ $data->penilai->nama }} <br>
-                            NIP. {{ $data->penilai->nip }} 
-                            
+                            {{ $penilai->nama }} <br>
+                            NIP. {{ $penilai->nip }}
+
+                    @else
+                        Mengetahui,<br><br><br><br><br><br>
+                        Yang menerangkan,<br><br><br><br>
+                        {{ $data->name }} <br>
+                        NIP.
+                        {{ $data->nip }}
                     @endif
                 </td>
                 <td>
@@ -207,7 +213,7 @@
                         NIP.
                         {{ $data->nip }}
                     @else
-                        Simpang Rimba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }} 
+                        Koba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
                         <br>
                         Yang menerangkan,<br><br><br><br>
                         {{ $data->name }} <br>

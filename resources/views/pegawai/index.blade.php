@@ -71,9 +71,48 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold"><i class="fa fa-dashboard me-2"></i>Dashboard Pegawai</h2>
-        <a href="{{ url('pegawai.create') }}" class="btn btn-warning">
-            <i class="fa fa-plus me-2"></i>Tambah Pegawai
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ url('pegawai.export') }}" class="btn btn-success">
+                <i class="fa fa-file-export me-2"></i>Export CSV
+            </a>
+            <a href="{{ url('pegawai.template') }}" class="btn btn-outline-secondary">
+                <i class="fa fa-download me-2"></i>Template
+            </a>
+            <a href="{{ url('pegawai.create') }}" class="btn btn-warning">
+                <i class="fa fa-plus me-2"></i>Tambah Pegawai
+            </a>
+        </div>
+    </div>
+
+    @if (session('status'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('status') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    <!-- Import -->
+    <div class="chart-container mb-4">
+        <h5 class="fw-bold mb-3"><i class="fa fa-file-import me-2"></i>Import Data Pegawai (CSV)</h5>
+        <form action="{{ url('pegawai.import') }}" method="POST" enctype="multipart/form-data" class="row g-2 align-items-end">
+            @csrf
+            <div class="col-md-8">
+                <label class="form-label">Pilih file CSV</label>
+                <input type="file" name="file" class="form-control" accept=".csv,.txt" required>
+                <small class="text-muted">Gunakan template untuk format kolom yang benar. Baris dengan NIP sama akan diperbarui.</small>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa fa-upload me-2"></i>Import Data
+                </button>
+            </div>
+        </form>
     </div>
 
     <!-- Statistics Cards -->

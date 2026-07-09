@@ -150,10 +150,11 @@ class PasanganController extends Controller
     public function kp4newpdf($id)
     {
 
-        $data = User::with(['anak'])->findOrFail($id);
+        $data = User::with(['anak', 'penilai'])->findOrFail($id);
         $anak = User::withCount(['anak'])->findOrFail($id); // hitung jumlah data
+        $penilai = $data->penilai ?? Penilai::first();
 
-        $view = view()->make('pasangan.kp4newpdf', compact('data', 'anak'));
+        $view = view()->make('pasangan.kp4newpdf', compact('data', 'anak', 'penilai'));
         $html = $view->render();
         $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false, true);
 

@@ -271,7 +271,7 @@
                 </table><br>
                 <tbody>
 
-                    @if ($data->penilai->jabatan == 'Kepala Dinas')
+                    @if ($data->penilai && $data->penilai->jabatan == 'Kepala Dinas')
                     <div class="row justify-content-around text-center fw-bold">
                         <div class="col-6">
                             <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a>
@@ -293,7 +293,7 @@
                         </div>
                     </div>
             </div>
-            @else
+            @elseif ($data->penilai)
             <div class="row justify-content-around text-center fw-bold">
                 <div class="col-6">
                     <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a>
@@ -325,7 +325,26 @@
                 @endif
             </div>
         </div>
-        @endif
+            @else
+            <div class="row justify-content-around text-center fw-bold">
+                <div class="col-6">
+                    Mengetahui,<br><br><br><br>
+                </div>
+                <div class="col-6">
+                    @if ($data->unit_kerja == "KEJAKSAAN TINGGI KEP. BANGKA BELITUNG")
+                    Pangkalpinang, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }} <br>
+                    @else
+                    Simpang Rimba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
+                    @endif
+                    <br>
+                    Yang menerangkan,<br><br><br>
+                    {{ $data->name }} <br>
+                    NIP.
+                    {{ $data->nip }}
+                </div>
+            </div>
+        </div>
+            @endif
         </tbody>
     </div>
     </div>

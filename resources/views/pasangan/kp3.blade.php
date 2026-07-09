@@ -99,7 +99,7 @@
                             <td>9.</td>
                             <td>Pada Unit Kerja</td>
                             <td>:</td>
-                            <td>SMK Negeri 1 Simpang Rimba</td>
+                            <td>SMK Negeri 1 Koba</td>
                         </tr>
                         <tr>
                             <td>10.</td>
@@ -224,7 +224,7 @@
                 </table><br>
                 <tbody>
 
-                    @if ($data->penilai->jabatan == 'Kepala Dinas')
+                    @if ($data->penilai && $data->penilai->jabatan == 'Kepala Dinas')
                     <div class="row justify-content-around text-center fw-bold">
                         <div class="col-6">
                             <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a>
@@ -236,7 +236,7 @@
                             NIP. {{ $data->penilai->nip }}
                         </div>
                         <div class="col-6"><br>
-                            Simpang Rimba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
+                            Koba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
                             <br>
                             <br>
                             {{-- Yang menerangkan, --}}
@@ -247,7 +247,7 @@
                         </div>
                     </div>
             </div>
-            @else
+            @elseif ($data->penilai)
             <div class="row justify-content-around text-center fw-bold">
                 <div class="col-6">
                     <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a>
@@ -269,7 +269,7 @@
                 </div>
                 @else
                 <div class="col-6">
-                    Simpang Rimba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
+                    Koba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
                     <br>
                     Yang menerangkan,<br><br><br>
                     {{ $data->name }} <br>
@@ -279,7 +279,26 @@
                 @endif
             </div>
         </div>
-        @endif
+            @else
+            <div class="row justify-content-around text-center fw-bold">
+                <div class="col-6">
+                    Mengetahui,<br><br><br><br>
+                </div>
+                <div class="col-6">
+                    @if ($data->unit_kerja == "KEJAKSAAN TINGGI KEP. BANGKA BELITUNG")
+                    Pangkalpinang, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }} <br>
+                    @else
+                    Koba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }}
+                    @endif
+                    <br>
+                    Yang menerangkan,<br><br><br>
+                    {{ $data->name }} <br>
+                    NIP.
+                    {{ $data->nip }}
+                </div>
+            </div>
+        </div>
+            @endif
         </tbody>
     </div>
     </div>

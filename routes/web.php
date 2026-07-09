@@ -236,6 +236,9 @@ Route::get('/pegawai.delete/{id}', [UserController::class, 'delete']);
 Route::delete('/pegawai.destroy/{id}', [UserController::class, 'destroy']);
 Route::get('/pegawai.rekap', [UserController::class, 'rekap'])->name('pegawai.rekap');
 Route::get('/rekap_kp4_pdf', [UserController::class, 'rekap_pdf'])->name('rekap_pdf');
+Route::get('/pegawai.export', [UserController::class, 'export'])->name('pegawai.export');
+Route::get('/pegawai.template', [UserController::class, 'template'])->name('pegawai.template');
+Route::post('/pegawai.import', [UserController::class, 'import'])->name('pegawai.import');
 
 
 // angka kredit

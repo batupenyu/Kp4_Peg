@@ -29,12 +29,12 @@
                     
                     <div class="row justify-content-between text-left">
                         <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Nama Pegawai<span class="text-danger"> *</span></label>
-                            @if(isset($selected_user_id))
-                            <input type="hidden" id="user_id" name="user_id" value="{{ $selected_user_id }}">
-                            <input type="text" id="name" name="name" placeholder="Enter your first name" onblur="validate(1)" value="{{ $user->find($selected_user_id)->name ?? '' }}" readonly>
-                            @else
-                            <input type="text" id="name" name="name" placeholder="Enter your first name" onblur="validate(1)" >
-                            @endif
+                            <select id="user_id" name="user_id" class="form-control" onblur="validate(1)">
+                                <option value="">-- Pilih Pegawai --</option>
+                                @foreach($user as $u)
+                                    <option value="{{ $u->id }}" {{ (isset($selected_user_id) && $selected_user_id == $u->id) ? 'selected' : '' }}>{{ $u->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Nama Pasangan<span class="text-danger"> *</span></label> <input type="text" id="pasangan_name" name="pasangan_name" placeholder="Nama Pasangan" onblur="validate(7)"  > </div>
                     </div>
@@ -58,7 +58,7 @@
                     <div class="row justify-content-end mt-3">
                         <div class="form-group col-sm-0 ">
                         <button type="submit" class="btn btn-success btn-flat"><i class="fa fa-check"></i> Simpan</button>
-                        <a href="{{ url('pegawai.info/'.$selected_user_id) }}" class="btn btn-secondary btn-flat ms-2">Batal</a>
+                        <a href="{{ isset($selected_user_id) ? url('pegawai.info/'.$selected_user_id) : url('pasangan.index') }}" class="btn btn-secondary btn-flat ms-2">Batal</a>
                     </div>
 
                 </form>

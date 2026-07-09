@@ -260,8 +260,8 @@
             <td>{{$item->perkawinan }}</td>
             <td>{{$item->status_sekolah }}</td>
             <td>{{$item->status_beasiswa }}</td>
-            <td>{{ $data->jk == 'Laki-Laki' ?  $data->name  :  $data->pasangan->name  }}</td>
-            <td>{{ $data->jk == 'Laki-Laki' ?  $data->pasangan->name : $data->name }}</td>
+            <td>{{ $data->jk == 'Laki-Laki' ?  $data->name  :  ($data->pasangan->name ?? '-')  }}</td>
+            <td>{{ $data->jk == 'Laki-Laki' ?  ($data->pasangan->name ?? '-') : $data->name }}</td>
             <td>{{ $data->tgl_meninggal_cerai }}</td>
             <td></td>
         </tr>
@@ -329,30 +329,38 @@
         <table border="0" cellpadding="2" cellspasing="1" >
             <tr style="text-align: center">
                 <td>
-                    @if ($data->penilai->jabatan == 'Kepala Dinas')
-                        <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a> 
-                        Mengetahui,<br>
-                            {{ $data->penilai->jabatan }} <br>
-                            Dinas Pendidikan <br>
-                            Provinsi Kepulauan Bangka Belitung <br><br><br>
-                            {{ $data->penilai->nama }} <br>
-                            NIP. {{ $data->penilai->nip }} 
-                                
-                            Simpang Rimba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }} 
-                            <br>
-                            <br>
-                            Yang menerangkan,<br><br><br>
-                            {{ $data->name }} <br>
-                            NIP.
-                            {{ $data->nip }}
-                    @else
-                        <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a> 
-                        Mengetahui,<br>
-                        {{ Str::title($data->penilai->jabatan) }}
-                            <br><br><br>
-                            {{ $data->penilai->nama }} <br>
-                            NIP. {{ $data->penilai->nip }} 
+                    @if ($data->penilai)
+                        @if ($data->penilai->jabatan == 'Kepala Dinas')
+                            <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a> 
+                            Mengetahui,<br>
+                                {{ $data->penilai->jabatan }} <br>
+                                Dinas Pendidikan <br>
+                                Provinsi Kepulauan Bangka Belitung <br><br><br>
+                                {{ $data->penilai->nama }} <br>
+                                NIP. {{ $data->penilai->nip }} 
+                                    
+                                Simpang Rimba, {{ Carbon\Carbon::parse($data->tgl_kp4)->translatedFormat('d  F  Y ') }} 
+                                <br>
+                                <br>
+                                Yang menerangkan,<br><br><br>
+                                {{ $data->name }} <br>
+                                NIP.
+                                {{ $data->nip }}
+                        @else
+                            <a href="/penilai.edit_penilai/{{ $data->penilai->id }}" style="text-decoration: none"> <i class="fa fa-edit tampil"></i></a> 
+                            Mengetahui,<br>
+                            {{ Str::title($data->penilai->jabatan) }}
+                                <br><br><br>
+                                {{ $data->penilai->nama }} <br>
+                                NIP. {{ $data->penilai->nip }} 
                             
+                        @endif
+                    @else
+                        Mengetahui,<br><br><br><br>
+                        Yang menerangkan,<br><br><br>
+                        {{ $data->name }} <br>
+                        NIP.
+                        {{ $data->nip }}
                     @endif
                 </td>
                 <td>

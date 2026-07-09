@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->unsignedBigInteger('atasan_id')->nullable()->after('penilai_id');
-            $table->foreign('atasan_id')->references('id')->on('atasans')->onDelete('set null');
+            $table->foreign('atasan_id')->references('id')->on('atasan')->onDelete('set null');
         });
     }
 
